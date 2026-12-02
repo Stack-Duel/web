@@ -20,7 +20,7 @@ jobs:
       name: Production
 
     env:
-      PLAYWRIGHT_BASE_URL: ${{ vars.APP_URL }}
+      PLAYWRIGHT_BASE_URL: ${{ vars.APP_BASE_URL }}
 
     steps:
       - name: Checkout
