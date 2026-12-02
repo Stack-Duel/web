@@ -17,7 +17,7 @@ import { mockJson } from "../../support/route-mock";
 
 export function buildStudioAccount(overrides: Partial<User> = {}): User {
   return buildUser({
-    permissions: [Permissions.ADMIN_PROBLEMS_READ],
+    permissions: [Permissions.STUDIO_PROBLEMS_READ],
     ...overrides,
   });
 }
