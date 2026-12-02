@@ -3,7 +3,8 @@ import { config as loadEnv } from "dotenv";
 
 loadEnv({ path: ".env" });
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const configuredBaseURL = process.env.PLAYWRIGHT_BASE_URL?.trim();
+const baseURL = configuredBaseURL || "http://localhost:3000";
 const isCI = !!process.env.CI;
 
 export default defineConfig({
@@ -44,7 +45,7 @@ export default defineConfig({
       dependencies: ["setup"],
     },
   ],
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: configuredBaseURL
     ? undefined
     : {
         command: isCI ? "pnpm build && pnpm start" : "pnpm dev",
