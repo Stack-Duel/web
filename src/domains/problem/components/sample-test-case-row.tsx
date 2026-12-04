@@ -16,7 +16,7 @@ import {
 } from "@/shared/components/ui/select";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
-import { GENERATION_VALUE_TYPES } from "../models/generation-value-types";
+import { useGenerationTypes } from "../api/get-generation-types";
 import { selectCase, useSampleTestCasesStore } from "./sample-test-cases-store";
 
 export type SampleTestCaseRowProps = {
@@ -32,6 +32,8 @@ function SampleTestCaseRow({
   isSaving,
   canRemove,
 }: Readonly<SampleTestCaseRowProps>) {
+  const { data: generationTypes } = useGenerationTypes();
+  const types = generationTypes ?? [];
   const testCase = useSampleTestCasesStore(selectCase(id));
   const changeCase = useSampleTestCasesStore((state) => state.changeCase);
   const removeCase = useSampleTestCasesStore((state) => state.removeCase);
@@ -114,9 +116,9 @@ function SampleTestCaseRow({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {GENERATION_VALUE_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
+                  {types.map((type) => (
+                    <SelectItem key={type.name} value={type.name}>
+                      {type.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -168,9 +170,9 @@ function SampleTestCaseRow({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {GENERATION_VALUE_TYPES.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {type}
+                {types.map((type) => (
+                  <SelectItem key={type.name} value={type.name}>
+                    {type.name}
                   </SelectItem>
                 ))}
               </SelectContent>

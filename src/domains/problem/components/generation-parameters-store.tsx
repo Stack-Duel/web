@@ -5,7 +5,6 @@ import { useStore, type StoreApi } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { GenerationParameter } from "../models/generation-parameters";
-import { constraintsForValueType } from "../models/generation-value-types";
 
 export function emptyGenerationParameter(): GenerationParameter {
   return {
@@ -16,21 +15,6 @@ export function emptyGenerationParameter(): GenerationParameter {
     lengthMin: null,
     lengthMax: null,
     charset: null,
-  };
-}
-
-function clearUnsupportedConstraints(
-  parameter: GenerationParameter
-): GenerationParameter {
-  const supported = constraintsForValueType(parameter.valueType);
-
-  return {
-    ...parameter,
-    min: supported.includes("min") ? parameter.min : null,
-    max: supported.includes("max") ? parameter.max : null,
-    lengthMin: supported.includes("lengthMin") ? parameter.lengthMin : null,
-    lengthMax: supported.includes("lengthMax") ? parameter.lengthMax : null,
-    charset: supported.includes("charset") ? parameter.charset : null,
   };
 }
 
@@ -93,7 +77,7 @@ export const createGenerationParametersStore = (
         set((state) => ({
           byId: {
             ...state.byId,
-            [id]: clearUnsupportedConstraints({ ...state.byId[id], ...patch }),
+            [id]: { ...state.byId[id], ...patch },
           },
         })),
 

@@ -1,12 +1,36 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { http } from "@/shared/lib/http";
+import { buildGenerationTypes } from "@/test/factories/generation-types";
 import userEvent from "@testing-library/user-event";
 import GenerationParametersForm from "./generation-parameters-form";
 import type { GenerationParameter } from "../models/generation-parameters";
 
+vi.mock("@/shared/lib/http", () => ({
+  http: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
+
+const mockedHttp = vi.mocked(http, { deep: true });
+
+function withQueryClient({ children }: { children: React.ReactNode }) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
 
 const renderCounts = new Map<string, number>();
 
@@ -48,7 +72,8 @@ function renderForm(parameters: GenerationParameter[], onSave = vi.fn()) {
       initialSeed={1}
       isSaving={false}
       onSave={onSave}
-    />
+    />,
+    { wrapper: withQueryClient }
   );
 
   return onSave;
@@ -56,32 +81,33 @@ function renderForm(parameters: GenerationParameter[], onSave = vi.fn()) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockedHttp.get.mockResolvedValue(buildGenerationTypes());
   renderCounts.clear();
 });
 
 describe("GenerationParametersForm", () => {
-  it("shows only range constraints for an integer", () => {
+  it("shows only range constraints for an integer", async () => {
     renderForm([buildParameter()]);
 
-    expect(screen.getByLabelText("Min")).toBeVisible();
+    expect(await screen.findByLabelText("Min")).toBeVisible();
     expect(screen.getByLabelText("Max")).toBeVisible();
     expect(screen.queryByLabelText("Length min")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Charset")).not.toBeInTheDocument();
   });
 
-  it("shows length and charset for a string, not range", () => {
+  it("shows length and charset for a string, not range", async () => {
     renderForm([buildParameter({ valueType: "string" })]);
 
-    expect(screen.getByLabelText("Length min")).toBeVisible();
+    expect(await screen.findByLabelText("Length min")).toBeVisible();
     expect(screen.getByLabelText("Length max")).toBeVisible();
     expect(screen.getByLabelText("Charset")).toBeVisible();
     expect(screen.queryByLabelText("Min")).not.toBeInTheDocument();
   });
 
-  it("shows both range and length for an integer array", () => {
+  it("shows both range and length for an integer array", async () => {
     renderForm([buildParameter({ valueType: "integer_array" })]);
 
-    expect(screen.getByLabelText("Min")).toBeVisible();
+    expect(await screen.findByLabelText("Min")).toBeVisible();
     expect(screen.getByLabelText("Length max")).toBeVisible();
     expect(screen.queryByLabelText("Charset")).not.toBeInTheDocument();
   });
