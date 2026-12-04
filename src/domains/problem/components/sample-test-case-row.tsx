@@ -117,7 +117,9 @@ function SampleTestCaseRow({
                 </SelectTrigger>
                 <SelectContent>
                   {types.map((type) => (
-                    <SelectItem key={type.name} value={type.name}></SelectItem>
+                    <SelectItem key={type.name} value={type.name}>
+                      {type.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -169,7 +171,9 @@ function SampleTestCaseRow({
               </SelectTrigger>
               <SelectContent>
                 {types.map((type) => (
-                  <SelectItem key={type.name} value={type.name}></SelectItem>
+                  <SelectItem key={type.name} value={type.name}>
+                    {type.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
