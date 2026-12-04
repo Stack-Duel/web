@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { GENERATION_VALUE_TYPES } from "./generation-value-types";
 
-const valueTypeSchema = z.enum(GENERATION_VALUE_TYPES);
+const valueTypeSchema = z.string().min(1);
 
 export const sampleTestCasesJsonSchema = z
   .array(
