@@ -101,4 +101,67 @@ describe("AvatarPicker", () => {
       expect(toast.error).toHaveBeenCalledWith("Upload failed");
     });
   });
+
+  it("tells you which file types are allowed", async () => {
+    mockedHttp.get.mockResolvedValue([]);
+
+    renderPicker();
+
+    expect(
+      await screen.findByText("PNG, JPG or WebP, up to 5 MB")
+    ).toBeVisible();
+  });
+
+  it("offers only the allowed types to the file picker", async () => {
+    mockedHttp.get.mockResolvedValue([]);
+
+    renderPicker();
+
+    const input = document.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+
+    expect(input.accept).toBe(
+      "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+    );
+  });
+
+  it("rejects a disallowed file type without calling the api", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    mockedHttp.get.mockResolvedValue([]);
+
+    renderPicker();
+    const file = new File(["<svg />"], "payload.svg", {
+      type: "image/svg+xml",
+    });
+    const input = document.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+
+    await user.upload(input, file);
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith("PNG, JPG or WebP only");
+    });
+    expect(mockedHttp.post).not.toHaveBeenCalled();
+  });
+
+  it("rejects an oversized file without calling the api", async () => {
+    const user = userEvent.setup();
+    mockedHttp.get.mockResolvedValue([]);
+
+    renderPicker();
+    const file = new File(["content"], "huge.png", { type: "image/png" });
+    Object.defineProperty(file, "size", { value: 5 * 1024 * 1024 + 1 });
+    const input = document.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+
+    await user.upload(input, file);
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith("Image must be 5 MB or smaller");
+    });
+    expect(mockedHttp.post).not.toHaveBeenCalled();
+  });
 });
