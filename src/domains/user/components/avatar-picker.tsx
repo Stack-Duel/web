@@ -73,20 +73,20 @@ export default function AvatarPicker() {
                 avatar.isCurrent ? "Current avatar" : "Use this avatar"
               }
               className={cn(
-                "h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-background transition-colors disabled:cursor-default",
+                "h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-background transition-colors disabled:cursor-default",
                 avatar.isCurrent
                   ? "ring-primary"
                   : "ring-transparent hover:ring-muted-foreground/40",
                 pendingAvatarId === avatar.id && "opacity-50"
               )}
             >
-              <Avatar className="size-full">
+              <Avatar className="size-full rounded-xl after:rounded-xl">
                 <AvatarImage
                   src={avatar.url}
                   alt="Previous avatar"
-                  className="object-center"
+                  className="rounded-xl object-center"
                 />
-                <AvatarFallback>?</AvatarFallback>
+                <AvatarFallback className="rounded-xl">?</AvatarFallback>
               </Avatar>
             </button>
           ))}
@@ -96,7 +96,7 @@ export default function AvatarPicker() {
           onClick={() => fileInputRef.current?.click()}
           disabled={uploadAvatar.isPending}
           aria-label="Upload new avatar"
-          className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-muted-foreground/70 hover:text-foreground disabled:opacity-50"
+          className="flex size-16 items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-muted-foreground/70 hover:text-foreground disabled:opacity-50"
         >
           <Plus className="size-5" />
         </button>

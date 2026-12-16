@@ -34,6 +34,8 @@ function mockProfile(overrides: Partial<UserProfile> = {}) {
     submissionCalendar: [],
     submissionCalendarRangeStart: "2026-01-01",
     submissionCalendarRangeEnd: "2026-01-02",
+    stats: null,
+    achievements: [],
     ...overrides,
   };
   mockUseSuspenseUserProfile.mockReturnValue({
@@ -105,7 +107,7 @@ describe("ProfileContent", () => {
     expect(screen.getByText("No submissions yet.")).toBeVisible();
   });
 
-  it("shows win/loss/draw percentages and a bar for game modes with opponents", () => {
+  it("shows only games played for modes with opponents, never a win or loss record", () => {
     mockProfile({
       gameModeStats: [
         {
@@ -123,12 +125,10 @@ describe("ProfileContent", () => {
 
     render(<ProfileContent username="ada" />);
 
-    expect(
-      screen.getByText("4 played · 3W 1L 0D · 75% / 25% / 0%")
-    ).toBeVisible();
-    expect(
-      screen.getByRole("img", { name: "75% wins, 25% losses, 0% ties" })
-    ).toBeVisible();
+    expect(screen.getByText("4 played")).toBeVisible();
+    expect(screen.queryByText(/3W/)).toBeNull();
+    expect(screen.queryByText(/75%/)).toBeNull();
+    expect(screen.queryByRole("img", { name: /wins/ })).toBeNull();
   });
 
   it("shows the best score for solo game modes without opponents", () => {
