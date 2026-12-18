@@ -1,36 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { withQueryClient } from "@/test/query-client-wrapper";
 import { http } from "@/shared/lib/http";
 import { buildGenerationTypes } from "@/test/factories/generation-types";
 import userEvent from "@testing-library/user-event";
 import SampleTestCaseForm from "./sample-test-case-form";
 import type { SampleTestCase } from "../models/sample-test-case";
 
-vi.mock("@/shared/lib/http", () => ({
-  http: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/shared/lib/http", () => import("@/test/mocks/http"));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 const mockedHttp = vi.mocked(http, { deep: true });
-
-function withQueryClient({ children }: { children: React.ReactNode }) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-
-  return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-}
 
 const renderCounts = new Map<string, number>();
 
