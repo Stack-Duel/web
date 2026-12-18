@@ -15,6 +15,8 @@ export function emptyGenerationParameter(): GenerationParameter {
     lengthMin: null,
     lengthMax: null,
     charset: null,
+    distinct: false,
+    sorted: null,
   };
 }
 

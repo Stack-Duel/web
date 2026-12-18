@@ -8,12 +8,15 @@ const generationParameterUploadItemSchema = z.object({
     "boolean",
     "string",
     "integer_array",
+    "linked_list",
   ]),
   min: z.number().nullable(),
   max: z.number().nullable(),
   lengthMin: z.number().int().nullable(),
   lengthMax: z.number().int().nullable(),
   charset: z.string().nullable(),
+  distinct: z.boolean().default(false),
+  sorted: z.enum(["ascending", "descending"]).nullable().default(null),
 });
 
 export const generationParametersUploadSchema = z.object({
@@ -24,6 +27,7 @@ export const generationParametersUploadSchema = z.object({
     "boolean",
     "string",
     "integer_array",
+    "linked_list",
   ]),
   targetCaseCount: z.number().int().min(1),
   seed: z.number().int(),

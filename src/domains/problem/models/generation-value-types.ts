@@ -1,3 +1,8 @@
+import type {
+  GenerationConstraintRequest,
+  GenerationParameter,
+} from "./generation-parameters";
+
 export const GENERATION_CONSTRAINT_KINDS = [
   "range",
   "length",
@@ -68,5 +73,65 @@ export function changeValueTypePatch(
     ...(keep("lengthMin") ? {} : { lengthMin: null }),
     ...(keep("lengthMax") ? {} : { lengthMax: null }),
     ...(keep("charset") ? {} : { charset: null }),
+    ...(supportsConstraint(types, valueType, "distinct")
+      ? {}
+      : { distinct: false }),
+    ...(supportsConstraint(types, valueType, "sorted") ? {} : { sorted: null }),
   };
+}
+
+export function allowedConstraintKinds(
+  types: readonly GenerationType[],
+  valueType: string
+): GenerationConstraintKind[] {
+  return (
+    types.find((candidate) => candidate.name === valueType)
+      ?.allowedConstraintKinds ?? []
+  );
+}
+
+export function supportsConstraint(
+  types: readonly GenerationType[],
+  valueType: string,
+  kind: GenerationConstraintKind
+) {
+  return allowedConstraintKinds(types, valueType).includes(kind);
+}
+
+export function toConstraintRequests(
+  types: readonly GenerationType[],
+  parameter: GenerationParameter
+): GenerationConstraintRequest[] {
+  const allows = (kind: GenerationConstraintKind) =>
+    supportsConstraint(types, parameter.valueType, kind);
+  const constraints: GenerationConstraintRequest[] = [];
+
+  if (allows("range") && (parameter.min !== null || parameter.max !== null)) {
+    constraints.push({ kind: "range", min: parameter.min, max: parameter.max });
+  }
+
+  if (
+    allows("length") &&
+    (parameter.lengthMin !== null || parameter.lengthMax !== null)
+  ) {
+    constraints.push({
+      kind: "length",
+      min: parameter.lengthMin,
+      max: parameter.lengthMax,
+    });
+  }
+
+  if (allows("charset") && parameter.charset) {
+    constraints.push({ kind: "charset", chars: parameter.charset });
+  }
+
+  if (allows("distinct") && parameter.distinct) {
+    constraints.push({ kind: "distinct" });
+  }
+
+  if (allows("sorted") && parameter.sorted) {
+    constraints.push({ kind: "sorted", direction: parameter.sorted });
+  }
+
+  return constraints;
 }

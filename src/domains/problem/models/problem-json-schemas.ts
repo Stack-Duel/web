@@ -31,6 +31,8 @@ export const generationParametersJsonSchema = z.object({
         lengthMin: z.number().nullable().default(null),
         lengthMax: z.number().nullable().default(null),
         charset: z.string().nullable().default(null),
+        distinct: z.boolean().default(false),
+        sorted: z.enum(["ascending", "descending"]).nullable().default(null),
       })
     )
     .min(1, "Provide at least one parameter"),

@@ -1,6 +1,7 @@
 "use client";
 
 import JsonUploadDialog from "./json-upload-dialog";
+import { useGenerationTypes } from "../api/get-generation-types";
 import { useSetProblemGenerationParameters } from "../api/set-problem-generation-parameters";
 import { generationParametersUploadSchema } from "../schemas/generation-parameters-upload-schema";
 import { formatZodError } from "../schemas/format-zod-error";
@@ -43,6 +44,7 @@ export default function UploadGenerationParametersJsonButton({
   problemId,
 }: Readonly<UploadGenerationParametersJsonButtonProps>) {
   const { mutateAsync: setParameters } = useSetProblemGenerationParameters();
+  const { data: generationTypes } = useGenerationTypes();
 
   const handleSubmit = async (parsed: unknown) => {
     const result = generationParametersUploadSchema.safeParse(parsed);
@@ -50,7 +52,11 @@ export default function UploadGenerationParametersJsonButton({
       throw new Error(formatZodError(result.error));
     }
 
-    await setParameters({ problemId, ...result.data });
+    await setParameters({
+      problemId,
+      generationTypes: generationTypes ?? [],
+      ...result.data,
+    });
   };
 
   return (

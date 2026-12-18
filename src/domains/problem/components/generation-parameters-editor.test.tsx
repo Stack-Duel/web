@@ -114,8 +114,7 @@ describe("GenerationParametersEditor", () => {
             expect.objectContaining({
               name: "x",
               valueType: "integer",
-              min: 0,
-              max: 1000,
+              constraints: [{ kind: "range", min: 0, max: 1000 }],
             }),
           ],
           outputValueType: "integer",

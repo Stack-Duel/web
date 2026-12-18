@@ -15,11 +15,16 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { Checkbox } from "@/shared/components/ui/checkbox";
 import { cn } from "@/shared/lib/utils";
-import type { GenerationParameter } from "../models/generation-parameters";
+import type {
+  GenerationParameter,
+  GenerationSortDirection,
+} from "../models/generation-parameters";
 import {
   changeValueTypePatch,
   fieldsForValueType,
+  supportsConstraint,
   supportsField,
 } from "../models/generation-value-types";
 import { useGenerationTypes } from "../api/get-generation-types";
@@ -59,6 +64,12 @@ function GenerationParameterRow({
   const { data: generationTypes } = useGenerationTypes();
   const types = generationTypes ?? [];
   const fields = fieldsForValueType(types, parameter.valueType);
+  const allowsDistinct = supportsConstraint(
+    types,
+    parameter.valueType,
+    "distinct"
+  );
+  const allowsSorted = supportsConstraint(types, parameter.valueType, "sorted");
 
   return (
     <Card
@@ -119,9 +130,9 @@ function GenerationParameterRow({
           </Button>
         </div>
 
-        {fields.length === 0 ? (
+        {fields.length === 0 && !allowsDistinct && !allowsSorted ? (
           <p className="text-sm text-muted-foreground">
-            {parameter.valueType} takes no range or length constraints.
+            {parameter.valueType} takes no constraints.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -183,15 +194,54 @@ function GenerationParameterRow({
             )}
             {supportsField(types, parameter.valueType, "charset") && (
               <div className="space-y-1.5">
-                <Label htmlFor={`param-charset-${id}`}>Charset</Label>
+                <Label htmlFor={`param-charset-`}>Charset</Label>
                 <Input
-                  id={`param-charset-${id}`}
+                  id={`param-charset-`}
                   value={parameter.charset ?? ""}
                   onChange={(e) =>
                     onChange(id, { charset: e.target.value || null })
                   }
                   disabled={isSaving}
                 />
+              </div>
+            )}
+            {allowsSorted && (
+              <div className="space-y-1.5">
+                <Label htmlFor={`param-sorted-${id}`}>Order</Label>
+                <Select
+                  value={parameter.sorted ?? "any"}
+                  onValueChange={(order) =>
+                    onChange(id, {
+                      sorted:
+                        order === "any"
+                          ? null
+                          : (order as GenerationSortDirection),
+                    })
+                  }
+                  disabled={isSaving}
+                >
+                  <SelectTrigger id={`param-sorted-${id}`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="any">Any order</SelectItem>
+                    <SelectItem value="ascending">Ascending</SelectItem>
+                    <SelectItem value="descending">Descending</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            {allowsDistinct && (
+              <div className="flex items-end gap-2 pb-2">
+                <Checkbox
+                  id={`param-distinct-${id}`}
+                  checked={parameter.distinct}
+                  onCheckedChange={(checked) =>
+                    onChange(id, { distinct: checked === true })
+                  }
+                  disabled={isSaving}
+                />
+                <Label htmlFor={`param-distinct-${id}`}>No duplicates</Label>
               </div>
             )}
           </div>

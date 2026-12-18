@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { useGenerationTypes } from "../api/get-generation-types";
 import { useSetProblemGenerationParameters } from "../api/set-problem-generation-parameters";
 import GenerationParametersForm from "./generation-parameters-form";
 import type { GenerationParameter } from "../models/generation-parameters";
@@ -21,6 +22,7 @@ export default function GenerationParametersEditor({
   initialSeed,
 }: Readonly<GenerationParametersEditorProps>) {
   const { mutate: save, isPending } = useSetProblemGenerationParameters();
+  const { data: generationTypes } = useGenerationTypes();
 
   return (
     <GenerationParametersForm
@@ -31,7 +33,7 @@ export default function GenerationParametersEditor({
       isSaving={isPending}
       onSave={(values) =>
         save(
-          { problemId, ...values },
+          { problemId, generationTypes: generationTypes ?? [], ...values },
           {
             onSuccess: () => toast.success("Saved generation parameters"),
             onError: (error) =>
