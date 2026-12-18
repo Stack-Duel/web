@@ -1,33 +1,72 @@
-export const GENERATION_VALUE_TYPES = [
-  "integer",
-  "double",
-  "boolean",
-  "string",
-  "integer_array",
+export const GENERATION_CONSTRAINT_KINDS = [
+  "range",
+  "length",
+  "charset",
+  "distinct",
+  "sorted",
 ] as const;
 
-export type GenerationValueType = (typeof GENERATION_VALUE_TYPES)[number];
+export type GenerationConstraintKind =
+  (typeof GENERATION_CONSTRAINT_KINDS)[number];
 
-export type GenerationConstraint =
-  "min" | "max" | "lengthMin" | "lengthMax" | "charset";
+export type GenerationTypeKind = "scalar" | "text" | "sequence" | "composite";
 
-const CONSTRAINTS_BY_VALUE_TYPE: Record<string, GenerationConstraint[]> = {
-  integer: ["min", "max"],
-  double: ["min", "max"],
-  boolean: [],
-  string: ["lengthMin", "lengthMax", "charset"],
-  integer_array: ["min", "max", "lengthMin", "lengthMax"],
-};
-
-export function constraintsForValueType(
-  valueType: string
-): GenerationConstraint[] {
-  return CONSTRAINTS_BY_VALUE_TYPE[valueType] ?? ["min", "max"];
+export interface GenerationType {
+  name: string;
+  kind: GenerationTypeKind;
+  allowedConstraintKinds: GenerationConstraintKind[];
 }
 
-export function supportsConstraint(
+export type GenerationParameterField =
+  "min" | "max" | "lengthMin" | "lengthMax" | "charset";
+
+const FIELDS_BY_CONSTRAINT_KIND: Record<
+  GenerationConstraintKind,
+  GenerationParameterField[]
+> = {
+  range: ["min", "max"],
+  length: ["lengthMin", "lengthMax"],
+  charset: ["charset"],
+  distinct: [],
+  sorted: [],
+};
+
+export function fieldsForValueType(
+  types: readonly GenerationType[],
+  valueType: string
+): GenerationParameterField[] {
+  const type = types.find((candidate) => candidate.name === valueType);
+
+  if (!type) {
+    return [];
+  }
+
+  return type.allowedConstraintKinds.flatMap(
+    (kind) => FIELDS_BY_CONSTRAINT_KIND[kind] ?? []
+  );
+}
+
+export function supportsField(
+  types: readonly GenerationType[],
   valueType: string,
-  constraint: GenerationConstraint
+  field: GenerationParameterField
 ) {
-  return constraintsForValueType(valueType).includes(constraint);
+  return fieldsForValueType(types, valueType).includes(field);
+}
+
+export function changeValueTypePatch(
+  types: readonly GenerationType[],
+  valueType: string
+) {
+  const fields = fieldsForValueType(types, valueType);
+  const keep = (field: GenerationParameterField) => fields.includes(field);
+
+  return {
+    valueType,
+    ...(keep("min") ? {} : { min: null }),
+    ...(keep("max") ? {} : { max: null }),
+    ...(keep("lengthMin") ? {} : { lengthMin: null }),
+    ...(keep("lengthMax") ? {} : { lengthMax: null }),
+    ...(keep("charset") ? {} : { charset: null }),
+  };
 }

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import GenerationParametersEditor from "./generation-parameters-editor";
 import { http } from "@/shared/lib/http";
+import { buildGenerationTypes } from "@/test/factories/generation-types";
 
 vi.mock("@/shared/lib/http", () => ({
   http: {
@@ -44,6 +45,7 @@ function renderEditor() {
 describe("GenerationParametersEditor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedHttp.get.mockResolvedValue(buildGenerationTypes());
   });
 
   it("starts with one empty integer parameter and default output settings", () => {

@@ -1,27 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithQueryClient } from "@/test/query-client-wrapper";
+import { renderCounts } from "@/test/mocks/render-counting-input";
+import { resetGenerationTypeMocks } from "@/test/mocks/generation-types";
 import userEvent from "@testing-library/user-event";
 import GenerationParametersForm from "./generation-parameters-form";
 import type { GenerationParameter } from "../models/generation-parameters";
 
-vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
-}));
-
-const renderCounts = new Map<string, number>();
-
+vi.mock("@/shared/lib/http", () => import("@/test/mocks/http"));
+vi.mock("sonner", () => import("@/test/mocks/sonner"));
 vi.mock("@/shared/components/ui/input", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/shared/components/ui/input")>();
-
-  return {
-    ...actual,
-    Input: (props: React.ComponentProps<typeof actual.Input>) => {
-      const key = `input:${props.id ?? "unknown"}`;
-      renderCounts.set(key, (renderCounts.get(key) ?? 0) + 1);
-      return <actual.Input {...props} />;
-    },
-  };
+  const { countingInput } = await import("@/test/mocks/render-counting-input");
+  return countingInput(await importOriginal());
 });
 
 function buildParameter(
@@ -40,7 +30,7 @@ function buildParameter(
 }
 
 function renderForm(parameters: GenerationParameter[], onSave = vi.fn()) {
-  render(
+  renderWithQueryClient(
     <GenerationParametersForm
       initialParameters={parameters}
       initialOutputValueType="integer"
@@ -54,34 +44,31 @@ function renderForm(parameters: GenerationParameter[], onSave = vi.fn()) {
   return onSave;
 }
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  renderCounts.clear();
-});
+beforeEach(resetGenerationTypeMocks);
 
 describe("GenerationParametersForm", () => {
-  it("shows only range constraints for an integer", () => {
+  it("shows only range constraints for an integer", async () => {
     renderForm([buildParameter()]);
 
-    expect(screen.getByLabelText("Min")).toBeVisible();
+    expect(await screen.findByLabelText("Min")).toBeVisible();
     expect(screen.getByLabelText("Max")).toBeVisible();
     expect(screen.queryByLabelText("Length min")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Charset")).not.toBeInTheDocument();
   });
 
-  it("shows length and charset for a string, not range", () => {
+  it("shows length and charset for a string, not range", async () => {
     renderForm([buildParameter({ valueType: "string" })]);
 
-    expect(screen.getByLabelText("Length min")).toBeVisible();
+    expect(await screen.findByLabelText("Length min")).toBeVisible();
     expect(screen.getByLabelText("Length max")).toBeVisible();
     expect(screen.getByLabelText("Charset")).toBeVisible();
     expect(screen.queryByLabelText("Min")).not.toBeInTheDocument();
   });
 
-  it("shows both range and length for an integer array", () => {
+  it("shows both range and length for an integer array", async () => {
     renderForm([buildParameter({ valueType: "integer_array" })]);
 
-    expect(screen.getByLabelText("Min")).toBeVisible();
+    expect(await screen.findByLabelText("Min")).toBeVisible();
     expect(screen.getByLabelText("Length max")).toBeVisible();
     expect(screen.queryByLabelText("Charset")).not.toBeInTheDocument();
   });

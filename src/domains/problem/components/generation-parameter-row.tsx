@@ -18,10 +18,11 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
 import type { GenerationParameter } from "../models/generation-parameters";
 import {
-  GENERATION_VALUE_TYPES,
-  constraintsForValueType,
-  supportsConstraint,
+  changeValueTypePatch,
+  fieldsForValueType,
+  supportsField,
 } from "../models/generation-value-types";
+import { useGenerationTypes } from "../api/get-generation-types";
 import {
   selectParameter,
   useGenerationParametersStore,
@@ -55,7 +56,9 @@ function GenerationParameterRow({
     isDragging,
   } = useSortable({ id });
 
-  const constraints = constraintsForValueType(parameter.valueType);
+  const { data: generationTypes } = useGenerationTypes();
+  const types = generationTypes ?? [];
+  const fields = fieldsForValueType(types, parameter.valueType);
 
   return (
     <Card
@@ -88,16 +91,18 @@ function GenerationParameterRow({
             <Label htmlFor={`param-type-${id}`}>Type</Label>
             <Select
               value={parameter.valueType}
-              onValueChange={(valueType) => onChange(id, { valueType })}
+              onValueChange={(valueType) =>
+                onChange(id, changeValueTypePatch(types, valueType))
+              }
               disabled={isSaving}
             >
               <SelectTrigger id={`param-type-${id}`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {GENERATION_VALUE_TYPES.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {type}
+                {types.map((type) => (
+                  <SelectItem key={type.name} value={type.name}>
+                    {type.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -114,13 +119,13 @@ function GenerationParameterRow({
           </Button>
         </div>
 
-        {constraints.length === 0 ? (
+        {fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {parameter.valueType} takes no range or length constraints.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {supportsConstraint(parameter.valueType, "min") && (
+            {supportsField(types, parameter.valueType, "min") && (
               <div className="space-y-1.5">
                 <Label htmlFor={`param-min-${id}`}>Min</Label>
                 <Input
@@ -134,7 +139,7 @@ function GenerationParameterRow({
                 />
               </div>
             )}
-            {supportsConstraint(parameter.valueType, "max") && (
+            {supportsField(types, parameter.valueType, "max") && (
               <div className="space-y-1.5">
                 <Label htmlFor={`param-max-${id}`}>Max</Label>
                 <Input
@@ -148,7 +153,7 @@ function GenerationParameterRow({
                 />
               </div>
             )}
-            {supportsConstraint(parameter.valueType, "lengthMin") && (
+            {supportsField(types, parameter.valueType, "lengthMin") && (
               <div className="space-y-1.5">
                 <Label htmlFor={`param-length-min-${id}`}>Length min</Label>
                 <Input
@@ -162,7 +167,7 @@ function GenerationParameterRow({
                 />
               </div>
             )}
-            {supportsConstraint(parameter.valueType, "lengthMax") && (
+            {supportsField(types, parameter.valueType, "lengthMax") && (
               <div className="space-y-1.5">
                 <Label htmlFor={`param-length-max-${id}`}>Length max</Label>
                 <Input
@@ -176,7 +181,7 @@ function GenerationParameterRow({
                 />
               </div>
             )}
-            {supportsConstraint(parameter.valueType, "charset") && (
+            {supportsField(types, parameter.valueType, "charset") && (
               <div className="space-y-1.5">
                 <Label htmlFor={`param-charset-${id}`}>Charset</Label>
                 <Input

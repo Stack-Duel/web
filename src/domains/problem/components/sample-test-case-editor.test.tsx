@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import SampleTestCaseEditor from "./sample-test-case-editor";
 import { http } from "@/shared/lib/http";
+import { buildGenerationTypes } from "@/test/factories/generation-types";
 
 vi.mock("@/shared/lib/http", () => ({
   http: {
@@ -26,6 +27,7 @@ function renderEditor() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  queryClient.setQueryData(["generation-types"], buildGenerationTypes());
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -38,6 +40,7 @@ function renderEditor() {
 describe("SampleTestCaseEditor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedHttp.get.mockResolvedValue(buildGenerationTypes());
   });
 
   it("starts with one empty test case with one input", () => {

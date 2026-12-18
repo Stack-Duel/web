@@ -9,12 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { GENERATION_VALUE_TYPES } from "../models/generation-value-types";
+import { useGenerationTypes } from "../api/get-generation-types";
 import { useGenerationParametersStore } from "./generation-parameters-store";
 
 export default function GenerationParametersSettings({
   isSaving,
 }: Readonly<{ isSaving: boolean }>) {
+  const { data: generationTypes } = useGenerationTypes();
+  const types = generationTypes ?? [];
   const outputValueType = useGenerationParametersStore(
     (state) => state.outputValueType
   );
@@ -43,9 +45,9 @@ export default function GenerationParametersSettings({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {GENERATION_VALUE_TYPES.map((type) => (
-              <SelectItem key={type} value={type}>
-                {type}
+            {types.map((type) => (
+              <SelectItem key={type.name} value={type.name}>
+                {type.name}
               </SelectItem>
             ))}
           </SelectContent>
