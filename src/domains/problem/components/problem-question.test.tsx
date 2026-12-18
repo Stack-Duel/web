@@ -68,4 +68,26 @@ describe("ProblemQuestion", () => {
 
     expect(screen.getByText("No tags provided.")).toBeVisible();
   });
+
+  it("lists the constraints the backend derived", () => {
+    render(
+      <ProblemQuestion
+        problem={buildProblem({
+          constraints: ["1 ≤ nums.length ≤ 500", "nums contains no duplicates"],
+        })}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Constraints" })).toBeVisible();
+    expect(screen.getByText("1 ≤ nums.length ≤ 500")).toBeVisible();
+    expect(screen.getByText("nums contains no duplicates")).toBeVisible();
+  });
+
+  it("omits the constraints section when the problem has none", () => {
+    render(<ProblemQuestion problem={buildProblem({ constraints: [] })} />);
+
+    expect(
+      screen.queryByRole("heading", { name: "Constraints" })
+    ).not.toBeInTheDocument();
+  });
 });
