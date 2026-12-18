@@ -35,6 +35,7 @@ export interface Problem {
   title: string;
   difficultyTier: string;
   question: string;
+  constraints?: string[];
   availableLanguages: ProgrammingLanguage[];
   publicTestCases: PublicTestCase[];
   setups?: ProblemSetupOption[];

@@ -26,6 +26,7 @@ type ProblemQuestionProps = {
 export const ProblemQuestion = ({ problem }: ProblemQuestionProps) => {
   const tenant = useTenant();
   const tags = problem.tags ?? [];
+  const constraints = problem.constraints ?? [];
   const authorName = problem.author?.username;
   const hasAuthor = Boolean(authorName);
   const authorInitial = authorName?.[0]?.toUpperCase() ?? "U";
@@ -62,6 +63,27 @@ export const ProblemQuestion = ({ problem }: ProblemQuestionProps) => {
         </div>
 
         <Markdown content={problem.question} />
+
+        {constraints.length > 0 ? (
+          <section aria-labelledby="problem-constraints" className="space-y-2">
+            <h3
+              id="problem-constraints"
+              className="text-sm font-semibold tracking-tight"
+            >
+              Constraints
+            </h3>
+            <ul className="space-y-1">
+              {constraints.map((constraint) => (
+                <li
+                  key={constraint}
+                  className="font-mono text-sm text-muted-foreground"
+                >
+                  {constraint}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
 
       <div className="mt-auto space-y-3 pt-4">

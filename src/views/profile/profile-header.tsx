@@ -68,12 +68,7 @@ export default function ProfileHeader({
         </div>
 
         {profile.isOwnProfile ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="shrink-0 sm:mt-10 sm:self-start"
-          >
+          <Button asChild variant="outline" size="sm" className="shrink-0">
             <Link href={routerConfig.settingsProfile.path}>
               <Pencil />
               Edit profile
@@ -97,12 +92,6 @@ export default function ProfileHeader({
             {profile.stats.distinctLanguagesUsed === 1
               ? "language"
               : "languages"}
-          </span>
-          <span>
-            <b className="text-foreground font-semibold tabular-nums">
-              {profile.stats.distinctDifficultiesSolved}
-            </b>{" "}
-            difficulties
           </span>
         </div>
       ) : null}
