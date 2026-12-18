@@ -63,7 +63,7 @@ export default function UploadGenerationParametersJsonButton({
     <JsonUploadDialog
       triggerLabel="Upload JSON"
       title="Upload generation parameters"
-      description="Paste or upload JSON describing how hidden test cases are randomly generated for this problem. This isn't literal test case values — it's constraints (per-parameter min/max/length/charset) fed to a seeded generator. Supported valueType values: integer, double, boolean, string, integer_array."
+      description="Paste or upload JSON describing how hidden test cases are randomly generated for this problem. This is not literal test case values. It is the constraints fed to a seeded generator, such as bounds, length and charset. The value types on offer are the ones listed in the editor type picker."
       exampleJson={exampleJson}
       onSubmit={handleSubmit}
     />

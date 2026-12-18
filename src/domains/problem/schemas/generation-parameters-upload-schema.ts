@@ -2,14 +2,7 @@ import { z } from "zod";
 
 const generationParameterUploadItemSchema = z.object({
   name: z.string().min(1, "name is required"),
-  valueType: z.enum([
-    "integer",
-    "double",
-    "boolean",
-    "string",
-    "integer_array",
-    "linked_list",
-  ]),
+  valueType: z.string().min(1, "valueType is required"),
   min: z.number().nullable(),
   max: z.number().nullable(),
   lengthMin: z.number().int().nullable(),
@@ -21,14 +14,7 @@ const generationParameterUploadItemSchema = z.object({
 
 export const generationParametersUploadSchema = z.object({
   parameters: z.array(generationParameterUploadItemSchema).min(1),
-  outputValueType: z.enum([
-    "integer",
-    "double",
-    "boolean",
-    "string",
-    "integer_array",
-    "linked_list",
-  ]),
+  outputValueType: z.string().min(1, "outputValueType is required"),
   targetCaseCount: z.number().int().min(1),
   seed: z.number().int(),
 });
