@@ -141,9 +141,13 @@ function AvatarCard() {
         <div className="flex items-end gap-6">
           {AVATAR_SIZE_PREVIEWS.map(({ size, label }) => (
             <div key={size} className="flex flex-col items-center gap-1.5">
-              <Avatar size={size}>
-                <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
-                <AvatarFallback>
+              <Avatar size={size} className="rounded-xl after:rounded-xl">
+                <AvatarImage
+                  src={avatarUrl ?? undefined}
+                  alt={displayName}
+                  className="rounded-xl"
+                />
+                <AvatarFallback className="rounded-xl">
                   {displayName?.[0]?.toUpperCase() ?? "U"}
                 </AvatarFallback>
               </Avatar>

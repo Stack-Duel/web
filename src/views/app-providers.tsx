@@ -9,6 +9,7 @@ import { TenantBridge } from "@/domains/tenant/components/tenant-bridge";
 import type { ResolvedTenant } from "@/domains/tenant/lib/get-current-tenant";
 import { FeedbackWidget } from "@/domains/feedback/components/feedback-widget";
 import HealthCheck from "@/domains/health/components/health-check";
+import AchievementUnlockBridge from "@/domains/achievement/components/achievement-unlock-bridge";
 import { SessionData } from "@auth0/nextjs-auth0/types";
 import ReactQueryProvider from "@/shared/lib/react-query";
 import TopBanner from "@/shared/components/top-banner";
@@ -34,6 +35,7 @@ export default function AppProviders({
           <TenantBridge tenant={tenant} />
           <AuthBridge session={session} />
           <HealthCheck />
+          <AchievementUnlockBridge />
           <Toaster position="top-right" />
           <TopBanner />
           <AuthGuard permission={Permissions.FEEDBACK_CREATE} fallback={null}>
