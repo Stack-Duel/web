@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export function withQueryClient({
@@ -10,4 +11,8 @@ export function withQueryClient({
   return (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+}
+
+export function renderWithQueryClient(ui: React.ReactElement) {
+  return render(ui, { wrapper: withQueryClient });
 }

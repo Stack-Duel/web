@@ -1,33 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { withQueryClient } from "@/test/query-client-wrapper";
-import { http } from "@/shared/lib/http";
-import { buildGenerationTypes } from "@/test/factories/generation-types";
+import { screen } from "@testing-library/react";
+import { renderWithQueryClient } from "@/test/query-client-wrapper";
+import { renderCounts } from "@/test/mocks/render-counting-input";
+import { resetGenerationTypeMocks } from "@/test/mocks/generation-types";
 import userEvent from "@testing-library/user-event";
 import SampleTestCaseForm from "./sample-test-case-form";
 import type { SampleTestCase } from "../models/sample-test-case";
 
 vi.mock("@/shared/lib/http", () => import("@/test/mocks/http"));
-vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
-}));
-
-const mockedHttp = vi.mocked(http, { deep: true });
-
-const renderCounts = new Map<string, number>();
-
+vi.mock("sonner", () => import("@/test/mocks/sonner"));
 vi.mock("@/shared/components/ui/input", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/shared/components/ui/input")>();
-
-  return {
-    ...actual,
-    Input: (props: React.ComponentProps<typeof actual.Input>) => {
-      const key = `input:${props.id ?? props["aria-label"] ?? "unknown"}`;
-      renderCounts.set(key, (renderCounts.get(key) ?? 0) + 1);
-      return <actual.Input {...props} />;
-    },
-  };
+  const { countingInput } = await import("@/test/mocks/render-counting-input");
+  return countingInput(await importOriginal());
 });
 
 function buildCase(overrides: Partial<SampleTestCase> = {}): SampleTestCase {
@@ -41,23 +25,18 @@ function buildCase(overrides: Partial<SampleTestCase> = {}): SampleTestCase {
 }
 
 function renderForm(testCases: SampleTestCase[], onSave = vi.fn()) {
-  render(
+  renderWithQueryClient(
     <SampleTestCaseForm
       initialTestCases={testCases}
       isSaving={false}
       onSave={onSave}
-    />,
-    { wrapper: withQueryClient }
+    />
   );
 
   return onSave;
 }
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  mockedHttp.get.mockResolvedValue(buildGenerationTypes());
-  renderCounts.clear();
-});
+beforeEach(resetGenerationTypeMocks);
 
 describe("SampleTestCaseForm", () => {
   it("does not re-render other cases while one is typed in", async () => {
