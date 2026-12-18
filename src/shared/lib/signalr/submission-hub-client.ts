@@ -1,4 +1,4 @@
-import { createHubClient } from "@/shared/lib/signalr/create-hub-client";
+import { playerHub } from "@/shared/lib/signalr/player-hub-client";
 
 export type SubmissionCompletedPush = {
   submissionId: string;
@@ -6,7 +6,7 @@ export type SubmissionCompletedPush = {
 
 const SUBMISSION_COMPLETED_EVENT = "SubmissionCompleted";
 
-const hub = createHubClient("/hubs/submission");
+const hub = playerHub();
 
 export const connectSubmissionHub = async (): Promise<void> => {
   await hub.ensureConnected();

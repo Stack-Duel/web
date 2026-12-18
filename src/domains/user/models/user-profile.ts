@@ -1,4 +1,5 @@
 import type { SubmissionStatus } from "@/domains/submission/models/submission-status";
+import type { EarnedAchievement } from "@/domains/achievement/models/achievement";
 
 export interface GameModeStat {
   gameModeKey: string;
@@ -43,6 +44,22 @@ export interface SubmissionCalendarDay {
   count: number;
 }
 
+export interface UserStats {
+  acceptedSolveCount: number;
+  distinctDifficultiesSolved: number;
+  distinctLanguagesUsed: number;
+  currentSolveStreak: number;
+  longestSolveStreak: number;
+  lastSolveDateUtc: string | null;
+  gamesPlayed: number;
+  gamesWon: number;
+  gamesLost: number;
+  gamesDrawn: number;
+  currentWinStreak: number;
+  longestWinStreak: number;
+  bugReportsSubmitted: number;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -59,6 +76,8 @@ export interface UserProfile {
   submissionCalendar: SubmissionCalendarDay[] | null;
   submissionCalendarRangeStart: string | null;
   submissionCalendarRangeEnd: string | null;
+  stats: UserStats | null;
+  achievements: EarnedAchievement[] | null;
 }
 
 export interface UserGameStats {

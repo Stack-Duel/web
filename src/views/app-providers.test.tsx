@@ -21,6 +21,9 @@ vi.mock("@/domains/tenant/components/tenant-bridge", () => ({
 vi.mock("@/domains/health/components/health-check", () => ({
   default: () => null,
 }));
+vi.mock("@/domains/achievement/components/achievement-unlock-bridge", () => ({
+  default: () => null,
+}));
 vi.mock("@/shared/components/top-banner", () => ({
   default: () => null,
 }));
