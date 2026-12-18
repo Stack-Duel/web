@@ -68,7 +68,12 @@ export default function ProfileHeader({
         </div>
 
         {profile.isOwnProfile ? (
-          <Button asChild variant="outline" size="sm" className="shrink-0">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="shrink-0 sm:mt-10 sm:self-start"
+          >
             <Link href={routerConfig.settingsProfile.path}>
               <Pencil />
               Edit profile
