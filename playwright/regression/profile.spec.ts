@@ -15,6 +15,6 @@ test(
     await expect(
       page.getByRole("link", { name: "Edit profile" })
     ).toBeVisible();
-    await expect(page.getByText("Game mode stats")).toBeVisible();
+    await expect(page.getByText("Game modes")).toBeVisible();
   }
 );

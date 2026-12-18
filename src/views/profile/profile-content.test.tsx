@@ -62,7 +62,7 @@ describe("ProfileContent", () => {
     render(<ProfileContent username="ada" />);
 
     expect(screen.getByText("This profile is private.")).toBeVisible();
-    expect(screen.queryByText("Game mode stats")).not.toBeInTheDocument();
+    expect(screen.queryByText("Game modes")).not.toBeInTheDocument();
   });
 
   it("shows a Private badge when isPrivate is true", () => {

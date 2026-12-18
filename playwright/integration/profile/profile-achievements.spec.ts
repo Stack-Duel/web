@@ -1,19 +1,7 @@
 import { test, expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
-import type { UserProfile } from "@/domains/user/models/user-profile";
-import { buildUser } from "@/test/factories/user";
 import { buildUserProfile } from "@/test/factories/user-profile";
 import { buildEarnedAchievement } from "@/test/factories/achievement";
-import { mockJson } from "../../support/route-mock";
-
-const profileRoute = /\/api\/v1\/user\/profile\/[^/?]+$/;
-const accountRoute = /\/api\/v1\/user(?:\?.*)?$/;
-
-async function visitProfile(page: Page, profile: UserProfile) {
-  await mockJson(page, accountRoute, buildUser({ username: "viewer" }));
-  await mockJson(page, profileRoute, profile);
-  await page.goto(`/profile/${profile.username}`);
-}
+import { achievementsSection, visitProfile } from "./mocks";
 
 test(
   "earned achievements are listed on a profile with their tier",
@@ -39,7 +27,7 @@ test(
       })
     );
 
-    await expect(page.getByText("Achievements", { exact: true })).toBeVisible();
+    await expect(achievementsSection(page)).toBeVisible();
     await expect(page.getByText("2 earned")).toBeVisible();
     await expect(page.getByText("First Solve")).toBeVisible();
     await expect(page.getByText("Polyglot")).toBeVisible();
@@ -82,7 +70,7 @@ test(
       buildUserProfile({ username: "ada", achievements: [] })
     );
 
-    await expect(page.getByText("Achievements", { exact: true })).toBeVisible();
+    await expect(achievementsSection(page)).toBeVisible();
     await expect(page.getByText("No achievements earned yet.")).toBeVisible();
     await expect(page.getByText(/^\d+ earned$/)).toBeHidden();
   }
