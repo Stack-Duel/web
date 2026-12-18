@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { HubConnectionState } from "@microsoft/signalr";
-import { createHubClient } from "@/shared/lib/signalr/create-hub-client";
+import {
+  onPlayerHubReconnected,
+  playerHub,
+} from "@/shared/lib/signalr/player-hub-client";
 import type { SubmissionStatus } from "@/domains/submission/models/submission-status";
 
 export type GameRefetchPush = {
@@ -59,12 +62,13 @@ const gamePushSchemas = {
 
 const joinCounts = new Map<string, number>();
 
-const hub = createHubClient("/hubs/game", {
-  onReconnected: (connection) => {
-    joinCounts.forEach((_count, gameId) => {
-      connection.invoke("JoinGame", gameId).catch(() => {});
-    });
-  },
+const hub = playerHub();
+
+onPlayerHubReconnected(() => {
+  const connection = hub.getConnectionWithoutStarting();
+  joinCounts.forEach((_count, gameId) => {
+    connection.invoke("JoinGame", gameId).catch(() => {});
+  });
 });
 
 export const joinGameUpdates = async (gameId: string): Promise<void> => {

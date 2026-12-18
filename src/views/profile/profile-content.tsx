@@ -1,14 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, Swords, FileCode2, Pencil } from "lucide-react";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/shared/components/ui/avatar";
+import { Lock, Swords, FileCode2 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   CardContent,
@@ -28,6 +22,8 @@ import { useFeatureFlag } from "@/domains/feature-flags/hooks/use-feature-flag";
 import { FeatureFlags } from "@/domains/feature-flags/lib/well-known-features";
 import RatingHistoryChart from "@/domains/rating/components/rating-history-chart";
 import SubmissionCalendar from "./submission-calendar";
+import ProfileHeader from "./profile-header";
+import ProfileAchievementsCard from "@/domains/achievement/components/profile-achievements-card";
 import type {
   ProfileGame,
   ProfileSubmission,
@@ -81,57 +77,17 @@ export default function ProfileContent({
 
   return (
     <div className="@container grid grid-cols-12 gap-4">
-      <div className="col-span-12 @3xl:col-span-4 flex flex-col gap-4">
-        <Card>
-          <CardContent className="flex flex-col gap-3 py-6">
-            <div className="flex items-center gap-3">
-              <Avatar size="lg" className="size-14 shrink-0">
-                <AvatarImage
-                  src={profile.imageUrl ?? undefined}
-                  alt={profile.username}
-                />
-                <AvatarFallback className="text-lg">
-                  {profile.username[0]?.toUpperCase() ?? "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg font-semibold truncate">
-                    {profile.username}
-                  </h1>
-                  {profile.isPrivate ? (
-                    <Badge variant="secondary" className="shrink-0">
-                      <Lock className="size-3" />
-                      Private
-                    </Badge>
-                  ) : null}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Member since{" "}
-                  {new Date(profile.createdAt).toLocaleDateString()}
-                </p>
-              </div>
-            </div>
-            <p className="text-sm">
-              {profile.bio ? profile.bio : "No bio yet."}
-            </p>
-            {profile.isOwnProfile ? (
-              <Button asChild variant="outline" size="sm" className="w-full">
-                <Link href={routerConfig.settingsProfile.path}>
-                  <Pencil />
-                  Edit profile
-                </Link>
-              </Button>
-            ) : null}
-          </CardContent>
-        </Card>
+      <div className="col-span-12">
+        <ProfileHeader profile={profile} />
+      </div>
 
+      <div className="col-span-12 @3xl:col-span-4 flex flex-col gap-4">
         {canSeeSections ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Swords className="size-4" />
-                Game mode stats
+                Game modes
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -141,61 +97,20 @@ export default function ProfileContent({
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {profile.gameModeStats!.map((stat) => {
-                    const winPct =
-                      stat.gamesPlayed > 0
-                        ? Math.round((stat.wins / stat.gamesPlayed) * 100)
-                        : 0;
-                    const lossPct =
-                      stat.gamesPlayed > 0
-                        ? Math.round((stat.losses / stat.gamesPlayed) * 100)
-                        : 0;
-                    const drawPct =
-                      stat.gamesPlayed > 0
-                        ? Math.round((stat.draws / stat.gamesPlayed) * 100)
-                        : 0;
-
-                    return (
-                      <div
-                        key={stat.gameModeKey}
-                        className="flex flex-col gap-1.5 border-b pb-3 last:border-b-0 last:pb-0"
-                      >
-                        <span className="font-medium">{stat.gameModeName}</span>
-                        <span className="text-sm text-muted-foreground">
-                          {stat.gamesPlayed} played
-                          {stat.hasOpponents
-                            ? ` · ${stat.wins}W ${stat.losses}L ${stat.draws}D · ${winPct}% / ${lossPct}% / ${drawPct}%`
-                            : ` · best score: ${stat.bestScore}`}
-                        </span>
-                        {stat.hasOpponents && stat.gamesPlayed > 0 ? (
-                          <div
-                            className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
-                            role="img"
-                            aria-label={`${winPct}% wins, ${lossPct}% losses, ${drawPct}% ties`}
-                          >
-                            {stat.wins > 0 ? (
-                              <div
-                                className="bg-emerald-500"
-                                style={{ flex: stat.wins }}
-                              />
-                            ) : null}
-                            {stat.losses > 0 ? (
-                              <div
-                                className="bg-red-500"
-                                style={{ flex: stat.losses }}
-                              />
-                            ) : null}
-                            {stat.draws > 0 ? (
-                              <div
-                                className="bg-amber-400"
-                                style={{ flex: stat.draws }}
-                              />
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
+                  {profile.gameModeStats!.map((stat) => (
+                    <div
+                      key={stat.gameModeKey}
+                      className="flex flex-col gap-1 border-b pb-3 last:border-b-0 last:pb-0"
+                    >
+                      <span className="font-medium">{stat.gameModeName}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {stat.gamesPlayed} played
+                        {stat.hasOpponents
+                          ? ""
+                          : ` · best score: ${stat.bestScore}`}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
             </CardContent>
@@ -226,6 +141,11 @@ export default function ProfileContent({
             {ratingsEnabled && profile.isOwnProfile ? (
               <RatingHistoryChart />
             ) : null}
+
+            <ProfileAchievementsCard
+              achievements={profile.achievements ?? []}
+              isOwnProfile={profile.isOwnProfile}
+            />
 
             <Card>
               <Tabs defaultValue="games">
