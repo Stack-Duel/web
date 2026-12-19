@@ -25,6 +25,8 @@ function buildParameter(
     lengthMin: null,
     lengthMax: null,
     charset: null,
+    distinct: false,
+    sorted: null,
     ...overrides,
   };
 }
@@ -76,9 +78,7 @@ describe("GenerationParametersForm", () => {
   it("says a boolean takes no constraints", () => {
     renderForm([buildParameter({ valueType: "boolean" })]);
 
-    expect(
-      screen.getByText("boolean takes no range or length constraints.")
-    ).toBeVisible();
+    expect(screen.getByText("boolean takes no constraints.")).toBeVisible();
     expect(screen.queryByLabelText("Min")).not.toBeInTheDocument();
   });
 
